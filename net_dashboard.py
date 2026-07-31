@@ -33,7 +33,11 @@ _PROGRESS_RE = re.compile(r"About ([\d.]+)% done")
 
 
 def _resolve_port():
-    if len(sys.argv) > 1:
+    # sys.argv는 프로세스 전역이라, net_map.py처럼 이 모듈을 import만 하는 스크립트가
+    # 자기 자신의 인자(예: "net map --foo"의 "--foo")를 들고 있어도 여기서 그대로 보인다.
+    # "-"로 시작하는 값은 이 모듈 자신에게 온 포트 인자가 아니라 남의 옵션 플래그일
+    # 가능성이 높으니 조용히 무시한다(실측: import 시점에 엉뚱한 경고가 찍히는 걸 발견).
+    if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
         try:
             return int(sys.argv[1])
         except ValueError:

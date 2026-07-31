@@ -15,9 +15,17 @@ pid=""
 last_state=""
 initialized=0
 
-# 이 포트를 이미 점유 중인 이전 실행 잔재가 있으면 정리
+# 이 포트를 이미 점유 중인 이전 실행 잔재가 있으면 정리.
+# kill -9 직후 바로 bind를 시도하면 커널이 포트를 아직 안 반납했을 수 있는 이론적
+# 레이스 컨디션이 있어서, 실제로 비워질 때까지 최대 3초(0.2초 간격) polling한다.
 old=$(lsof -ti tcp:"$PORT" 2>/dev/null)
-[ -n "$old" ] && kill -9 $old 2>/dev/null
+if [ -n "$old" ]; then
+  kill -9 $old 2>/dev/null
+  for _ in $(seq 1 15); do
+    [ -z "$(lsof -ti tcp:"$PORT" 2>/dev/null)" ] && break
+    sleep 0.2
+  done
+fi
 
 start_dashboard() {
   python3 net_dashboard.py "$PORT" >> "$LOG" 2>&1 &

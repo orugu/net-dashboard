@@ -70,6 +70,9 @@ def grab_banner(ip, port_str, service, timeout=1.2):
 def main():
     cidr_arg = sys.argv[1] if len(sys.argv) > 1 else None
     if cidr_arg:
+        if cidr_arg.startswith("-"):
+            print(f"알 수 없는 옵션입니다: {cidr_arg!r} (net map은 CIDR 인자 하나만 받습니다, 예: net map 192.168.1.0/24)")
+            return
         try:
             ipaddress.ip_network(cidr_arg, strict=False)
         except ValueError:
